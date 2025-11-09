@@ -1,0 +1,1662 @@
+basePath: /api/v1
+definitions:
+  handlers.AuthResponse:
+    properties:
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+    type: object
+  handlers.ConfigResponse:
+    properties:
+      allowed_types:
+        example:
+        - image/jpeg
+        - image/png
+        - video/mp4
+        items:
+          type: string
+        type: array
+      features:
+        $ref: '#/definitions/handlers.Features'
+      max_upload_size:
+        example: 10485760
+        type: integer
+    type: object
+  handlers.CreateCommentRequest:
+    properties:
+      parent_comment_id:
+        type: integer
+      text:
+        type: string
+    required:
+    - text
+    type: object
+  handlers.CreateConversationRequest:
+    properties:
+      participant_ids:
+        items:
+          type: integer
+        type: array
+    required:
+    - participant_ids
+    type: object
+  handlers.CreatePostRequest:
+    properties:
+      allowComments:
+        example: true
+        type: boolean
+      description:
+        example: Quick recipe in 20 minutes
+        type: string
+      mediaType:
+        description: '"photo" or "video"'
+        example: photo
+        type: string
+      mediaUrl:
+        example: https://cdn.foodapp.com/123.jpg
+        type: string
+      recipeId:
+        type: integer
+      tags:
+        items:
+          type: string
+        type: array
+      title:
+        example: My homemade ramen
+        type: string
+      visibility:
+        example: public
+        type: string
+    required:
+    - mediaType
+    - mediaUrl
+    - title
+    type: object
+  handlers.CreateRecipeRequest:
+    properties:
+      cookTime:
+        type: integer
+      description:
+        type: string
+      difficulty:
+        type: string
+      imageUrl:
+        example: https://cdn.foodapp.com/ramen.jpg
+        type: string
+      ingredients:
+        example:
+        - noodles
+        - broth
+        - egg
+        items:
+          type: string
+        type: array
+      isPublic:
+        type: boolean
+      prepTime:
+        type: integer
+      price:
+        type: number
+      servings:
+        type: integer
+      steps:
+        example:
+        - Boil water
+        - Add noodles
+        - Serve
+        items:
+          type: string
+        type: array
+      title:
+        example: Homemade ramen
+        type: string
+    required:
+    - ingredients
+    - steps
+    - title
+    type: object
+  handlers.CreateReportRequest:
+    properties:
+      notes:
+        type: string
+      reason:
+        example: spam
+        type: string
+      target_id:
+        example: 123
+        type: integer
+      target_type:
+        example: post
+        type: string
+    required:
+    - reason
+    - target_id
+    - target_type
+    type: object
+  handlers.Features:
+    properties:
+      messaging:
+        example: true
+        type: boolean
+      recipes:
+        example: true
+        type: boolean
+      stories:
+        example: false
+        type: boolean
+    type: object
+  handlers.FirebaseAuthRequest:
+    properties:
+      idToken:
+        example: eyJhbGciOiJSUzI1NiIsImtpZCI6...
+        type: string
+    required:
+    - idToken
+    type: object
+  handlers.ModeratePostRequest:
+    properties:
+      status:
+        example: hidden
+        type: string
+    required:
+    - status
+    type: object
+  handlers.PresignUploadRequest:
+    properties:
+      content_type:
+        example: image/jpeg
+        type: string
+      file_name:
+        example: photo.jpg
+        type: string
+      file_size:
+        example: 1048576
+        type: integer
+    required:
+    - content_type
+    - file_name
+    - file_size
+    type: object
+  handlers.PresignUploadResponse:
+    properties:
+      expires_at:
+        example: "2024-01-01T12:15:00Z"
+        type: string
+      file_url:
+        example: https://s3.amazonaws.com/bucket/path
+        type: string
+      key:
+        example: uploads/2024/01/uuid-photo.jpg
+        type: string
+      upload_url:
+        example: https://s3.amazonaws.com/bucket/path?signature=...
+        type: string
+    type: object
+  handlers.SearchResponse:
+    properties:
+      posts:
+        items:
+          $ref: '#/definitions/models.Post'
+        type: array
+      recipes:
+        items:
+          $ref: '#/definitions/models.Recipe'
+        type: array
+      users:
+        items:
+          $ref: '#/definitions/models.User'
+        type: array
+    type: object
+  handlers.SendMessageRequest:
+    properties:
+      media_url:
+        type: string
+      text:
+        type: string
+    type: object
+  handlers.UpdateReportRequest:
+    properties:
+      status:
+        example: reviewed
+        type: string
+    required:
+    - status
+    type: object
+  handlers.UpdateUserRequest:
+    properties:
+      avatar_url:
+        type: string
+      bio:
+        type: string
+      handle:
+        type: string
+      name:
+        type: string
+    type: object
+  models.Comment:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      parent_comment:
+        $ref: '#/definitions/models.Comment'
+      parent_comment_id:
+        type: integer
+      post:
+        $ref: '#/definitions/models.Post'
+      post_id:
+        type: integer
+      text:
+        type: string
+      updated_at:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.Conversation:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      messages:
+        items:
+          $ref: '#/definitions/models.Message'
+        type: array
+      participants:
+        items:
+          $ref: '#/definitions/models.ConversationParticipant'
+        type: array
+      updated_at:
+        type: string
+    type: object
+  models.ConversationParticipant:
+    properties:
+      conversation:
+        $ref: '#/definitions/models.Conversation'
+      conversation_id:
+        type: integer
+      joined_at:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.CookbookEntry:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      recipe:
+        $ref: '#/definitions/models.Recipe'
+      recipe_id:
+        type: integer
+      source_user:
+        $ref: '#/definitions/models.User'
+      source_user_id:
+        description: User who shared this recipe
+        type: integer
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.JSONB:
+    additionalProperties: true
+    type: object
+  models.Message:
+    properties:
+      conversation:
+        $ref: '#/definitions/models.Conversation'
+      conversation_id:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: integer
+      media_url:
+        type: string
+      sender:
+        $ref: '#/definitions/models.User'
+      sender_id:
+        type: integer
+      text:
+        type: string
+    type: object
+  models.Post:
+    properties:
+      allow_comments:
+        type: boolean
+      author:
+        $ref: '#/definitions/models.User'
+      author_id:
+        type: integer
+      caption:
+        type: string
+      comment_count:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: integer
+      like_count:
+        type: integer
+      media_urls:
+        items:
+          type: string
+        type: array
+      recipe:
+        $ref: '#/definitions/models.Recipe'
+      recipe_id:
+        type: integer
+      save_count:
+        type: integer
+      status:
+        description: active, hidden, deleted
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      type:
+        description: photo, video, recipe
+        type: string
+      updated_at:
+        type: string
+      visibility:
+        description: public, followers, private
+        type: string
+    type: object
+  models.Recipe:
+    properties:
+      cook_time:
+        description: in minutes
+        type: integer
+      created_at:
+        type: string
+      description:
+        type: string
+      difficulty:
+        description: easy, medium, hard
+        type: string
+      id:
+        type: integer
+      ingredients:
+        $ref: '#/definitions/models.JSONB'
+      is_public:
+        type: boolean
+      owner:
+        $ref: '#/definitions/models.User'
+      owner_id:
+        type: integer
+      prep_time:
+        description: in minutes
+        type: integer
+      servings:
+        type: integer
+      steps:
+        $ref: '#/definitions/models.JSONB'
+      thumbnail_url:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.Report:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      notes:
+        type: string
+      reason:
+        type: string
+      reporter:
+        $ref: '#/definitions/models.User'
+      reporter_id:
+        type: integer
+      status:
+        description: pending, reviewed, resolved
+        type: string
+      target_id:
+        type: integer
+      target_type:
+        description: post, comment, user
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.User:
+    properties:
+      avatar_url:
+        type: string
+      bio:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      firebase_uid:
+        type: string
+      handle:
+        type: string
+      id:
+        type: integer
+      is_admin:
+        type: boolean
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  utils.ErrorDetail:
+    additionalProperties: true
+    type: object
+  utils.ErrorResponseBody:
+    properties:
+      error:
+        properties:
+          code:
+            type: string
+          details:
+            $ref: '#/definitions/utils.ErrorDetail'
+          message:
+            type: string
+        type: object
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@foodloose.com
+    name: API Support
+  description: Backend API for Food Social App
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Food Social App API
+  version: "1.0"
+paths:
+  /admin/posts/{id}:
+    patch:
+      consumes:
+      - application/json
+      description: Change the status of a post for moderation
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Moderate post request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ModeratePostRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Post'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Moderate a post (Admin)
+      tags:
+      - admin
+  /admin/reports:
+    get:
+      description: Get all content reports for moderation
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all reports (Admin)
+      tags:
+      - admin
+  /admin/reports/{id}:
+    patch:
+      consumes:
+      - application/json
+      description: Update the status of a report
+      parameters:
+      - description: Report ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Update report request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateReportRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Report'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Update report status (Admin)
+      tags:
+      - admin
+  /auth/firebase:
+    post:
+      consumes:
+      - application/json
+      description: Verify Firebase ID token and return JWT token
+      parameters:
+      - description: Firebase ID Token
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.FirebaseAuthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      summary: Authenticate with Firebase
+      tags:
+      - auth
+  /config:
+    get:
+      description: Get public application configuration
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ConfigResponse'
+      summary: Get application configuration
+      tags:
+      - config
+  /conversations:
+    get:
+      description: Get all conversations for the authenticated user
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user conversations
+      tags:
+      - messaging
+    post:
+      consumes:
+      - application/json
+      description: Create a new conversation with specified participants
+      parameters:
+      - description: Create conversation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateConversationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Conversation'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Create a new conversation
+      tags:
+      - messaging
+  /conversations/{id}/messages:
+    get:
+      description: Get messages for a specific conversation
+      parameters:
+      - description: Conversation ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 50
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get conversation messages
+      tags:
+      - messaging
+    post:
+      consumes:
+      - application/json
+      description: Send a message in a conversation
+      parameters:
+      - description: Conversation ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Send message request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SendMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Message'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Send a message
+      tags:
+      - messaging
+  /cookbook:
+    get:
+      description: Get all recipes in user's cookbook
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user's cookbook
+      tags:
+      - cookbook
+  /cookbook/{recipeId}:
+    delete:
+      description: Remove a recipe from user's cookbook
+      parameters:
+      - description: Recipe ID
+        in: path
+        name: recipeId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Remove recipe from cookbook
+      tags:
+      - cookbook
+    post:
+      description: Add a recipe to user's cookbook
+      parameters:
+      - description: Recipe ID
+        in: path
+        name: recipeId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.CookbookEntry'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Add recipe to cookbook
+      tags:
+      - cookbook
+  /explore:
+    get:
+      description: Get explore feed with diverse content
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get explore feed
+      tags:
+      - feed
+  /feed/trending:
+    get:
+      description: Get trending posts based on engagement
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get trending posts
+      tags:
+      - feed
+  /media/presign:
+    post:
+      consumes:
+      - application/json
+      description: Generate a presigned URL for uploading media files to S3
+      parameters:
+      - description: Presign upload request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.PresignUploadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.PresignUploadResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Get presigned URL for file upload
+      tags:
+      - media
+  /notifications:
+    get:
+      description: Get notifications for the authenticated user
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      - default: false
+        description: Show only unread notifications
+        in: query
+        name: unread_only
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user notifications
+      tags:
+      - notifications
+  /notifications/{id}/read:
+    post:
+      description: Mark a notification as read
+      parameters:
+      - description: Notification ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Mark notification as read
+      tags:
+      - notifications
+  /posts:
+    get:
+      description: Get personalized feed for the authenticated user
+      parameters:
+      - default: 0
+        description: Offset
+        in: query
+        name: offset
+        type: integer
+      - default: 20
+        description: Limit
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user feed
+      tags:
+      - feed
+    post:
+      consumes:
+      - application/json
+      description: Create a new post
+      parameters:
+      - description: Create post request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreatePostRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Post'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Create a new post
+      tags:
+      - posts
+  /posts/{id}:
+    delete:
+      description: Delete a post (soft delete)
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Delete a post
+      tags:
+      - posts
+    get:
+      description: Get a post by ID
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Post'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Get post by ID
+      tags:
+      - posts
+  /posts/{id}/comments:
+    get:
+      description: Get comments for a post
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get post comments
+      tags:
+      - posts
+    post:
+      consumes:
+      - application/json
+      description: Create a comment on a post
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Create comment request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Comment'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Create a comment
+      tags:
+      - posts
+  /posts/{id}/like:
+    delete:
+      description: Unlike a post
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Unlike a post
+      tags:
+      - posts
+    post:
+      description: Like a post
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Like a post
+      tags:
+      - posts
+  /posts/{id}/save:
+    delete:
+      description: Remove a post from user's saved collection
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Unsave a post
+      tags:
+      - posts
+    post:
+      description: Save a post to user's saved collection
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Save a post
+      tags:
+      - posts
+  /recipes:
+    post:
+      consumes:
+      - application/json
+      description: Create a new recipe
+      parameters:
+      - description: Create recipe request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateRecipeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Recipe'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Create a new recipe
+      tags:
+      - recipes
+  /recipes/{id}:
+    get:
+      description: Get a recipe by ID
+      parameters:
+      - description: Recipe ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Recipe'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Get recipe by ID
+      tags:
+      - recipes
+  /reports:
+    post:
+      consumes:
+      - application/json
+      description: Report content (post, comment, or user)
+      parameters:
+      - description: Create report request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateReportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Report'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Create a report
+      tags:
+      - reports
+  /search:
+    get:
+      description: Search for users, posts, recipes, and lessons
+      parameters:
+      - description: Search query
+        in: query
+        name: q
+        required: true
+        type: string
+      - default: post,recipe,lesson
+        description: Search type (post, recipe, lesson, or comma-separated)
+        in: query
+        name: type
+        type: string
+      - default: 0
+        description: Offset
+        in: query
+        name: offset
+        type: integer
+      - default: 20
+        description: Limit per type
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.SearchResponse'
+      security:
+      - BearerAuth: []
+      summary: Search across the platform
+      tags:
+      - search
+  /suggested/recipes:
+    get:
+      description: Get recipe suggestions
+      parameters:
+      - default: 10
+        description: Limit
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get suggested recipes
+      tags:
+      - feed
+  /suggested/users:
+    get:
+      description: Get user suggestions based on activity
+      parameters:
+      - default: 10
+        description: Limit
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get suggested users to follow
+      tags:
+      - feed
+  /tags/{tag}/posts:
+    get:
+      description: Get posts filtered by a specific tag
+      parameters:
+      - description: Tag name
+        in: path
+        name: tag
+        required: true
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get posts by tag
+      tags:
+      - feed
+  /uploads/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a file directly to local storage using a token
+      parameters:
+      - description: Upload token
+        in: query
+        name: token
+        required: true
+        type: string
+      - description: File to upload
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      summary: Upload file (local storage only)
+      tags:
+      - media
+  /users/{id}:
+    get:
+      description: Get a user's public profile by ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - users
+  /users/{id}/block:
+    delete:
+      description: Unblock a user
+      parameters:
+      - description: User ID to unblock
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Unblock a user
+      tags:
+      - users
+    post:
+      description: Block another user
+      parameters:
+      - description: User ID to block
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Block a user
+      tags:
+      - users
+  /users/{id}/follow:
+    delete:
+      description: Unfollow a user
+      parameters:
+      - description: User ID to unfollow
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Unfollow a user
+      tags:
+      - users
+    post:
+      description: Follow another user
+      parameters:
+      - description: User ID to follow
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Follow a user
+      tags:
+      - users
+  /users/me:
+    get:
+      description: Get the authenticated user's profile
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Get current user profile
+      tags:
+      - users
+    patch:
+      consumes:
+      - application/json
+      description: Update the authenticated user's profile
+      parameters:
+      - description: Update user request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponseBody'
+      security:
+      - BearerAuth: []
+      summary: Update current user profile
+      tags:
+      - users
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
